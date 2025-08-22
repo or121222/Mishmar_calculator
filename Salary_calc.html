@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>חישוב משכורת משמר קריות</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #d7e1ec, #f8f9fa);
+      margin:0; padding:20px; color:#333;
+    }
+    h1 {
+      text-align:center;
+      margin-bottom:25px;
+      font-size:32px;
+      color:#2c3e50;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+    }
+    .container {
+      max-width:900px;
+      margin:auto;
+      background:white;
+      padding:25px;
+      border-radius:16px;
+      box-shadow:0 4px 15px rgba(0,0,0,0.2);
+    }
+    .grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fill, minmax(250px,1fr));
+      gap:15px;
+    }
+    .card {
+      background:#fafafa;
+      border-radius:12px;
+      padding:15px;
+      box-shadow:0 2px 6px rgba(0,0,0,0.1);
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+    .card h3 { margin:0 0 10px; font-size:18px; color:#444; }
+    .count { font-size:20px; font-weight:bold; margin:10px 0; text-align:center; }
+    .btns { display:flex; justify-content:space-around; }
+    button {
+      padding:6px 12px;
+      border:none;
+      border-radius:6px;
+      font-size:14px;
+      cursor:pointer;
+      transition:0.2s;
+    }
+    button.add { background:#4caf50; color:white; }
+    button.add:hover { background:#45a049; }
+    button.minus { background:#ff9800; color:white; }
+    button.minus:hover { background:#e68900; }
+    button.reset { background:#f44336; color:white; margin-top:15px; }
+    button.reset:hover { background:#d32f2f; }
+    .result {
+      font-size:24px;
+      font-weight:bold;
+      margin-top:25px;
+      text-align:center;
+      color:#222;
+    }
+    table { width:100%; margin-top:20px; border-collapse:collapse; }
+    th, td { border:1px solid #ddd; padding:8px; text-align:center; }
+    th { background:#f2f2f2; }
+    footer {
+      margin-top:30px;
+      text-align:center;
+      font-size:14px;
+      color:#555;
+    }
+  </style>
+</head>
+<body>
+  <h1>חישוב משכורת משמר קריות</h1>
+
+  <div class="container">
+    <div class="grid" id="shifts"></div>
+
+    <div class="result" id="salary">שכר חודשי: 0 ₪</div>
+    <table id="details">
+      <thead>
+        <tr><th>סוג משמרת</th><th>כמות</th><th>שכר ליחידה</th><th>סה\"כ</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <div style="text-align:center;">
+      <button class="reset" onclick="resetShifts()">איפוס כל המשמרות</button>
+    </div>
+  </div>
+
+  <footer>
+    נבנה על ידי אור כהן 0535312307
+  </footer>
+
+  <script>
+    // שכר לכל סוג משמרת
+    const payRates = {
+      "בוקר": 327,
+      "צהריים": 393,
+      "לילה": 491,
+      "רצף מערב לבוקר": 471,
+      "רצף מלילה לערב": 706,
+      "רצף משבת ערב לראשון בוקר": 706,
+      "כפולה 7:00-19:00": 553,
+      "כפולה 08:00-20:00": 561,
+      "כפולה 09:00-21:00": 569,
+      "כפולה 10:00-22:00": 577,
+      "רצף מכפולה": 491,
+      "חד יומי": 553
+    };
+
+    // מונה משמרות
+    const shifts = {};
+    for (const type in payRates) shifts[type] = 0;
+
+    const shiftsDiv = document.getElementById("shifts");
+    const salaryDiv = document.getElementById("salary");
+    const detailsBody = document.querySelector("#details tbody");
+
+    function renderShifts() {
+      shiftsDiv.innerHTML = "";
+      for (const type in shifts) {
+        const div = document.createElement("div");
+        div.className = "card";
+        div.innerHTML = `
+          <h3>${type}</h3>
+          <div class="count">${shifts[type]} משמרות</div>
+          <div class="btns">
+            <button class="add" onclick="addShift('${type}')">➕ הוסף</button>
+            <button class="minus" onclick="removeShift('${type}')">➖ הפחת</button>
+          </div>
+        `;
+        shiftsDiv.appendChild(div);
+      }
+      updateSalary();
+    }
+
+    function addShift(type) {
+      shifts[type]++;
+      renderShifts();
+    }
+
+    function removeShift(type) {
+      if (shifts[type] > 0) shifts[type]--;
+      renderShifts();
+    }
+
+    function resetShifts() {
+      for (const type in shifts) shifts[type] = 0;
+      renderShifts();
+    }
+
+    function updateSalary() {
+      let total = 0;
+      detailsBody.innerHTML = "";
+      for (const type in shifts) {
+        const subtotal = shifts[type] * payRates[type];
+        total += subtotal;
+        if (shifts[type] > 0) {
+          const row = `<tr><td>${type}</td><td>${shifts[type]}</td><td>${payRates[type]} ₪</td><td>${subtotal} ₪</td></tr>`;
+          detailsBody.insertAdjacentHTML("beforeend", row);
+        }
+      }
+      salaryDiv.textContent = "שכר חודשי: " + total + " ₪";
+    }
+
+    renderShifts();
+  </script>
+</body>
+</html>
